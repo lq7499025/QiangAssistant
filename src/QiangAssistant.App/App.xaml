@@ -1,0 +1,135 @@
+<Application x:Class="QiangAssistant.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             ShutdownMode="OnExplicitShutdown">
+    <Application.Resources>
+        <!-- ============ 强哥小秘 · 商务主题色板（深藏青 + 香槟金 + 冷灰）============ -->
+        <SolidColorBrush x:Key="BrandPrimary" Color="#FF1F3A5F"/>
+        <SolidColorBrush x:Key="BrandPrimaryDeep" Color="#FF16293F"/>
+        <SolidColorBrush x:Key="BrandPrimaryHover" Color="#FF2A4D78"/>
+        <SolidColorBrush x:Key="BrandAccent" Color="#FFC8A45D"/>
+        <SolidColorBrush x:Key="BrandAccentHover" Color="#FFD9BE85"/>
+        <SolidColorBrush x:Key="BrandSurface" Color="#FFFFFFFF"/>
+        <SolidColorBrush x:Key="BrandSurfaceAlt" Color="#FFF4F6F9"/>
+        <SolidColorBrush x:Key="BrandBorder" Color="#FFD8DEE7"/>
+        <SolidColorBrush x:Key="BrandText" Color="#FF223041"/>
+        <SolidColorBrush x:Key="BrandTextSub" Color="#FF5A6B7B"/>
+        <SolidColorBrush x:Key="BrandTextMuted" Color="#FF93A1B0"/>
+
+        <!-- ============ 全局右键菜单：商务风 ============ -->
+        <Style TargetType="ContextMenu">
+            <Setter Property="Background" Value="{StaticResource BrandSurface}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BrandBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="{StaticResource BrandText}"/>
+            <Setter Property="Padding" Value="4,4"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ContextMenu">
+                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <Border.Effect>
+                                <DropShadowEffect Color="#FF16293F" BlurRadius="14" ShadowDepth="2" Opacity="0.28"/>
+                            </Border.Effect>
+                            <ItemsPresenter/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!-- MenuItem 完全用系统默认模板：自定义 ControlTemplate 会破坏 WPF 内建的子菜单
+             Popup（IsOpen/ItemsHost/键盘导航），实测"图标大小"子菜单弹不出来。
+             商务观感由 ContextMenu 的白底圆角外框 + 这里的文字/间距 Setter 提供，
+             子菜单由系统原生模板渲染，功能 100% 可靠。 -->
+        <Style TargetType="MenuItem">
+            <Setter Property="Foreground" Value="{StaticResource BrandText}"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Padding" Value="10,6"/>
+        </Style>
+        <Style TargetType="Separator">
+            <Setter Property="Height" Value="1"/>
+            <Setter Property="Margin" Value="8,4"/>
+            <Setter Property="Background" Value="{StaticResource BrandBorder}"/>
+        </Style>
+
+        <!-- ============ 按钮：商务方正（去胶囊卡通感） ============ -->
+        <Style x:Key="ChipButton" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource BrandSurfaceAlt}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BrandBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Foreground" Value="{StaticResource BrandText}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="4"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#FFE8EDF4"/>
+                                <Setter TargetName="bd" Property="BorderBrush" Value="#FF9FB3CA"/>
+                            </Trigger>
+                            <!-- 模板是自定义的，系统自带的置灰不会生效；禁用态得自己画，否则「确定」灰着也看着能点 -->
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="bd" Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource ChipButton}">
+            <Setter Property="Background" Value="{StaticResource BrandPrimary}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BrandPrimaryDeep}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="4"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{StaticResource BrandPrimaryHover}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="bd" Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+            <Setter Property="Background" Value="#FF5A6B7B"/>
+            <Setter Property="BorderBrush" Value="#FF44556A"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="4"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#FF8494A5"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="bd" Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Application.Resources>
+</Application>

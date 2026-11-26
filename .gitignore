@@ -1,0 +1,26 @@
+**/bin/
+**/obj/
+.vs/
+.idea/
+*.user
+*.suo
+agent/.venv/
+agent/__pycache__/
+**/__pycache__/
+*.pyc
+*.log
+artifacts/
+publish/
+TestResults/
+tests/fixtures/*_compressed.*
+tests/fixtures/*_converted.*
+tests/fixtures/*_audio.*
+tests/fixtures/*_extracted/
+tests/fixtures/sample (*).pdf
+tests/fixtures/*_长图_*.png
+tests/fixtures/unoptimized*.png
+tests/fixtures/*_橙子/
+
+# 打包中间产物（引擎缓存/发布/staging/安装器），体积 1GB 级，绝不入库
+.pack/
+pack/languages/

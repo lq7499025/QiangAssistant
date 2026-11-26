@@ -1,0 +1,76 @@
+<Window x:Class="QiangAssistant.App.UI.HistoryWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="强哥小秘 · 最近任务" Icon="/Assets/ball.png" Width="1010" Height="460"
+        WindowStartupLocation="CenterScreen" ShowInTaskbar="False">
+    <DockPanel Margin="10">
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
+            <TextBlock Text="筛选：" VerticalAlignment="Center" FontSize="12" Foreground="#FF5A6B7B"/>
+            <ComboBox x:Name="CmbFilter" Width="120" SelectionChanged="OnFilterChanged" Margin="4,0,12,0">
+                <ComboBoxItem Content="全部" IsSelected="True" Tag="all"/>
+                <ComboBoxItem Content="已完成" Tag="ok"/>
+                <ComboBoxItem Content="失败" Tag="fail"/>
+            </ComboBox>
+            <TextBlock Text="选中一行可右键「重新执行这条指令」" VerticalAlignment="Center" FontSize="11"
+                       Foreground="#FF9AA0A6"/>
+        </StackPanel>
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+            <Button Content="清空记录" Style="{StaticResource DangerButton}" Padding="14,5" Click="OnClear"/>
+        </StackPanel>
+        <ListView x:Name="List" FontSize="12" SelectionMode="Single">
+            <ListView.ContextMenu>
+                <ContextMenu>
+                    <MenuItem x:Name="MenuRerun" Header="重新执行这条指令" Click="OnRerun"/>
+                </ContextMenu>
+            </ListView.ContextMenu>
+            <ListView.View>
+                <GridView>
+                    <GridViewColumn Header="时间" Width="120" DisplayMemberBinding="{Binding TimeText}"/>
+                    <GridViewColumn Header="指令/来源" Width="200" DisplayMemberBinding="{Binding UserCommand}"/>
+                    <GridViewColumn Header="目标" Width="110" DisplayMemberBinding="{Binding Target}"/>
+                    <GridViewColumn Header="工具" Width="100" DisplayMemberBinding="{Binding ToolName}"/>
+                    <GridViewColumn Header="状态" Width="66" DisplayMemberBinding="{Binding ResultText}"/>
+                    <GridViewColumn Header="耗时" Width="54" DisplayMemberBinding="{Binding DurationText}"/>
+                    <!-- 产物：有文件的任务给可点击的地址，进程类任务这一列留空（状态列已经写了「已完成」）。
+                         文件被用户删掉之后链接要变灰不可点，不然点了只会弹系统的"找不到文件"。 -->
+                    <GridViewColumn Header="输出文件（点击打开，右键可打开所在文件夹）" Width="430">
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate>
+                                <ItemsControl ItemsSource="{Binding Outputs}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <!-- Background 必须是 Transparent 而不是默认值：右键要点中的是整个单元格，
+                                                 只贴着那行字才算命中，往右一点就没菜单了。 -->
+                                            <TextBlock Margin="0,0,0,1" Background="Transparent">
+                                                <TextBlock.ContextMenu>
+                                                    <ContextMenu>
+                                                        <!-- ContextMenu 挂在另一棵树上，继承不到这条产物的 DataContext，
+                                                             所以显式从 PlacementTarget 取；处理器里就能直接当 OutputLine 用。 -->
+                                                        <MenuItem Header="打开所在文件夹" Click="OnRevealFolder"
+                                                                  DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                                    </ContextMenu>
+                                                </TextBlock.ContextMenu>
+                                                <Hyperlink Click="OnOpenOutput" ToolTip="{Binding FullPath}">
+                                                    <Hyperlink.Style>
+                                                        <Style TargetType="Hyperlink">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Exists}" Value="False">
+                                                                    <Setter Property="IsEnabled" Value="False"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Hyperlink.Style>
+                                                    <Run Text="{Binding Label, Mode=OneWay}"/>
+                                                </Hyperlink>
+                                            </TextBlock>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                </GridView>
+            </ListView.View>
+        </ListView>
+    </DockPanel>
+</Window>

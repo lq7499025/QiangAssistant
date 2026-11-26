@@ -1,0 +1,64 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{28F67466-6D9B-4A11-B923-F0D1DA550A2E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "QiangAssistant.Core", "src\QiangAssistant.Core\QiangAssistant.Core.csproj", "{EE07C0D7-0F86-466D-8819-561E81770F7F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "QiangAssistant.Windows", "src\QiangAssistant.Windows\QiangAssistant.Windows.csproj", "{1FE1AAB5-2E96-47F4-8342-A8FF8CC359FE}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "QiangAssistant.Tools", "src\QiangAssistant.Tools\QiangAssistant.Tools.csproj", "{FF713627-8403-414B-9575-BF81849E0919}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "QiangAssistant.Cli", "src\QiangAssistant.Cli\QiangAssistant.Cli.csproj", "{65A0A332-4326-4463-92E5-A4271B406996}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "QiangAssistant.App", "src\QiangAssistant.App\QiangAssistant.App.csproj", "{C4B9418A-28C9-4244-BF66-0D7976C99A5C}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{05874CA2-C7B0-483B-A748-E09BAAA740B0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "QiangAssistant.Tests", "tests\QiangAssistant.Tests\QiangAssistant.Tests.csproj", "{39088A21-F5CC-416F-AEBC-8B3D11709358}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{EE07C0D7-0F86-466D-8819-561E81770F7F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EE07C0D7-0F86-466D-8819-561E81770F7F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EE07C0D7-0F86-466D-8819-561E81770F7F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EE07C0D7-0F86-466D-8819-561E81770F7F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1FE1AAB5-2E96-47F4-8342-A8FF8CC359FE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1FE1AAB5-2E96-47F4-8342-A8FF8CC359FE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1FE1AAB5-2E96-47F4-8342-A8FF8CC359FE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1FE1AAB5-2E96-47F4-8342-A8FF8CC359FE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FF713627-8403-414B-9575-BF81849E0919}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FF713627-8403-414B-9575-BF81849E0919}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FF713627-8403-414B-9575-BF81849E0919}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FF713627-8403-414B-9575-BF81849E0919}.Release|Any CPU.Build.0 = Release|Any CPU
+		{65A0A332-4326-4463-92E5-A4271B406996}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{65A0A332-4326-4463-92E5-A4271B406996}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{65A0A332-4326-4463-92E5-A4271B406996}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{65A0A332-4326-4463-92E5-A4271B406996}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C4B9418A-28C9-4244-BF66-0D7976C99A5C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C4B9418A-28C9-4244-BF66-0D7976C99A5C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C4B9418A-28C9-4244-BF66-0D7976C99A5C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C4B9418A-28C9-4244-BF66-0D7976C99A5C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{39088A21-F5CC-416F-AEBC-8B3D11709358}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{39088A21-F5CC-416F-AEBC-8B3D11709358}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{39088A21-F5CC-416F-AEBC-8B3D11709358}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{39088A21-F5CC-416F-AEBC-8B3D11709358}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{EE07C0D7-0F86-466D-8819-561E81770F7F} = {28F67466-6D9B-4A11-B923-F0D1DA550A2E}
+		{1FE1AAB5-2E96-47F4-8342-A8FF8CC359FE} = {28F67466-6D9B-4A11-B923-F0D1DA550A2E}
+		{FF713627-8403-414B-9575-BF81849E0919} = {28F67466-6D9B-4A11-B923-F0D1DA550A2E}
+		{65A0A332-4326-4463-92E5-A4271B406996} = {28F67466-6D9B-4A11-B923-F0D1DA550A2E}
+		{C4B9418A-28C9-4244-BF66-0D7976C99A5C} = {28F67466-6D9B-4A11-B923-F0D1DA550A2E}
+		{39088A21-F5CC-416F-AEBC-8B3D11709358} = {05874CA2-C7B0-483B-A748-E09BAAA740B0}
+	EndGlobalSection
+EndGlobal

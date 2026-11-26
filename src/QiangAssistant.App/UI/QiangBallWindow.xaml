@@ -1,0 +1,179 @@
+<Window x:Class="QiangAssistant.App.UI.QiangBallWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="强哥小秘" Width="80" Height="80"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        Topmost="True" ShowInTaskbar="False" ShowActivated="False"
+        ResizeMode="NoResize" AllowDrop="True"
+        MouseLeftButtonDown="OnMouseLeftButtonDown"
+        MouseMove="OnMouseMove"
+        MouseLeftButtonUp="OnMouseLeftButtonUp"
+        MouseEnter="OnMouseEnter" MouseLeave="OnMouseLeave"
+        MouseWheel="OnMouseWheel"
+        Drop="OnDrop" DragEnter="OnDragEnter" DragLeave="OnDragLeave">
+    <Window.Resources>
+        <!-- 轨道：和美术图里那条光环同一颗椭圆（长半轴 40、短半轴 15、倾角 -7.6°、中心 (39.7,44.5)），
+             两端点就是光环露出果子的左右两个尖。必须是 PathGeometry —— 路径动画只认它。 -->
+        <PathGeometry x:Key="OrbitPath"
+                      Figures="M 0.05,49.79 A 40,15 172.4 0 1 79.35,39.21 A 40,15 172.4 0 1 0.05,49.79 Z"/>
+        <!-- 同一颗椭圆，只是从对面那个尖起笔。执行时亮第二颗珠要跟第一颗差半圈，
+             而 BeginTime 给负数非法、给 +0.50s 又会让它在头 0.50 秒停在 Canvas 原位（窗口左上角），
+             换一条起笔相反的轨道是唯一干净的办法。 -->
+        <PathGeometry x:Key="OrbitPathOpposite"
+                      Figures="M 79.35,39.21 A 40,15 172.4 0 1 0.05,49.79 A 40,15 172.4 0 1 79.35,39.21 Z"/>
+        <!-- 思考中：一颗亮珠带着两颗渐小的尾珠沿轨道跑一圈。
+             不用 StrokeDashOffset：实测这个属性改了重绘照旧，光带根本不动，只能走路径动画 -->
+        <Storyboard x:Key="OrbitSpin">
+            <DoubleAnimationUsingPath Storyboard.TargetName="OrbitHead" Duration="0:0:1.0" RepeatBehavior="Forever"
+                                      Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
+                                      PathGeometry="{StaticResource OrbitPath}" Source="X"/>
+            <DoubleAnimationUsingPath Storyboard.TargetName="OrbitHead" Duration="0:0:1.0" RepeatBehavior="Forever"
+                                      Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)"
+                                      PathGeometry="{StaticResource OrbitPath}" Source="Y"/>
+            <DoubleAnimationUsingPath Storyboard.TargetName="OrbitMid" BeginTime="0:0:0.03" Duration="0:0:1.0" RepeatBehavior="Forever"
+                                      Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
+                                      PathGeometry="{StaticResource OrbitPath}" Source="X"/>
+            <DoubleAnimationUsingPath Storyboard.TargetName="OrbitMid" BeginTime="0:0:0.03" Duration="0:0:1.0" RepeatBehavior="Forever"
+                                      Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)"
+                                      PathGeometry="{StaticResource OrbitPath}" Source="Y"/>
+            <DoubleAnimationUsingPath Storyboard.TargetName="OrbitFar" BeginTime="0:0:0.06" Duration="0:0:1.0" RepeatBehavior="Forever"
+                                      Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
+                                      PathGeometry="{StaticResource OrbitPath}" Source="X"/>
+            <DoubleAnimationUsingPath Storyboard.TargetName="OrbitFar" BeginTime="0:0:0.06" Duration="0:0:1.0" RepeatBehavior="Forever"
+                                      Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)"
+                                      PathGeometry="{StaticResource OrbitPath}" Source="Y"/>
+            <!-- 第二颗亮珠：轨道对面（差半圈）同步跑。思考时把它藏起来，执行时才亮——
+                 两种状态一眼能分，又不用改动画速度：改速度只能换故事板，换的那一刻亮珠会瞬移到起点。 -->
+            <DoubleAnimationUsingPath Storyboard.TargetName="OrbitHead2" Duration="0:0:1.0" RepeatBehavior="Forever"
+                                      Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
+                                      PathGeometry="{StaticResource OrbitPathOpposite}" Source="X"/>
+            <DoubleAnimationUsingPath Storyboard.TargetName="OrbitHead2" Duration="0:0:1.0" RepeatBehavior="Forever"
+                                      Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)"
+                                      PathGeometry="{StaticResource OrbitPathOpposite}" Source="Y"/>
+            <!-- 跑到轨道两个尖（0 秒和 0.50 秒，路径长度的两端）之前先灭掉，避开窗边那条切线。
+                 周期从 1.9 秒压到 1.0 秒后所有时间按 1/1.9 同比缩放：本体越界窗口 ±0.07 秒、
+                 带 BlurRadius 10 的辉光 ±0.13 秒；两头各留 0.04 秒全灭、再各 0.09 秒淡入淡出。
+                 OrbitMid/OrbitFar 的相位也从 0.06/0.12 收到 0.03/0.06，让三颗珠子的越界时段
+                 整体落进同一个灭窗口里，尾珠不会在尖上带着残余不透明度被削掉一块。 -->
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="OrbitBeads" Storyboard.TargetProperty="Opacity"
+                                           Duration="0:0:1.0" RepeatBehavior="Forever">
+                <LinearDoubleKeyFrame Value="0" KeyTime="0:0:0"/>
+                <LinearDoubleKeyFrame Value="0" KeyTime="0:0:0.04"/>
+                <LinearDoubleKeyFrame Value="1" KeyTime="0:0:0.13"/>
+                <LinearDoubleKeyFrame Value="1" KeyTime="0:0:0.37"/>
+                <LinearDoubleKeyFrame Value="0" KeyTime="0:0:0.46"/>
+                <LinearDoubleKeyFrame Value="0" KeyTime="0:0:0.50"/>
+                <LinearDoubleKeyFrame Value="0" KeyTime="0:0:0.54"/>
+                <LinearDoubleKeyFrame Value="1" KeyTime="0:0:0.63"/>
+                <LinearDoubleKeyFrame Value="1" KeyTime="0:0:0.87"/>
+                <LinearDoubleKeyFrame Value="0" KeyTime="0:0:0.96"/>
+                <LinearDoubleKeyFrame Value="0" KeyTime="0:0:1.00"/>
+            </DoubleAnimationUsingKeyFrames>
+        </Storyboard>
+    </Window.Resources>
+    <Window.ContextMenu>
+        <ContextMenu x:Name="BallMenu" Opened="OnMenuOpened">
+            <MenuItem x:Name="MenuChat" Header="和小秘聊天（Alt+Q）" FontWeight="SemiBold" Click="OnMenuChat"/>
+            <MenuItem x:Name="MenuFrequent" Header="常用"/>
+            <MenuItem x:Name="MenuAllTools" Header="全部功能"/>
+            <Separator/>
+            <MenuItem Header="打开 AI 浏览器" Click="OnMenuOpenBrowser"/>
+            <MenuItem x:Name="MenuStartRecord" Header="开始录屏" Click="OnMenuStartRecord"/>
+            <MenuItem x:Name="MenuStopRecord" Header="停止录屏" Click="OnMenuStopRecord"/>
+            <Separator/>
+            <MenuItem Header="任务历史" Click="OnMenuHistory"/>
+            <MenuItem Header="设置" Click="OnMenuSettings"/>
+            <MenuItem Header="图标大小">
+                <MenuItem x:Name="SizeSmall" Header="小" Tag="56" IsCheckable="True" Click="OnMenuBallSize"/>
+                <MenuItem x:Name="SizeMid" Header="中（默认）" Tag="80" IsCheckable="True" Click="OnMenuBallSize"/>
+                <MenuItem x:Name="SizeLarge" Header="大" Tag="108" IsCheckable="True" Click="OnMenuBallSize"/>
+                <MenuItem x:Name="SizeHuge" Header="特大" Tag="140" IsCheckable="True" Click="OnMenuBallSize"/>
+            </MenuItem>
+            <Separator/>
+            <MenuItem Header="退出强哥小秘" Click="OnMenuExit"/>
+        </ContextMenu>
+    </Window.ContextMenu>
+    <!-- 三层变换各管一件事，互不覆盖：HoverScale=鼠标悬停/拖放，BreathScale=呼吸/上跳这类状态动作，
+         ShakeX=失败时的左右抖动。全塞进 HoverScale 的话，一呼吸就把悬停缩放顶掉了。 -->
+    <!-- Viewbox 只做整体等比缩放：内部轨道动画走的是绝对坐标（0.05..79.35），
+         不能改 Canvas/Image 的尺寸，否则路径动画会跑偏。窗口 Width/Height 由代码改，
+         Stretch=Fill + 内部固定 80×80 设计画布 → 放大缩小时整幅图等比铺满，热区按比例换算。 -->
+    <Viewbox x:Name="BallScaler" Stretch="Fill">
+    <Grid x:Name="Root" Width="80" Height="80" RenderTransformOrigin="0.5,0.5">
+        <Grid.RenderTransform>
+            <TransformGroup>
+                <ScaleTransform x:Name="HoverScale" ScaleX="1" ScaleY="1"/>
+                <ScaleTransform x:Name="BreathScale" ScaleX="1" ScaleY="1"/>
+                <TranslateTransform x:Name="ShakeX"/>
+            </TransformGroup>
+        </Grid.RenderTransform>
+        <!-- 状态光环 -->
+        <Ellipse x:Name="StatusRing" Width="76" Height="76" Margin="2,2,2,2"
+                 Stroke="#FFC8A45D" StrokeThickness="3" Opacity="0" RenderTransformOrigin="0.5,0.5">
+            <Ellipse.RenderTransform>
+                <ScaleTransform x:Name="RingScale" ScaleX="1" ScaleY="1"/>
+            </Ellipse.RenderTransform>
+        </Ellipse>
+        <!-- 小秘本体（含叶子和轨道光环，美术图直接铺满 80×80；果体圆心 (38,48)、半径 29.8，
+             和下面几处热区判定一一对齐，换图不用改鼠标代码）。
+             路径必须带前导斜杠：XAML 里的相对 URI 是按这个文件自己的位置解析的，
+             写 "Assets/ball.png" 会去找 ui/assets/ball.png，取不到还不报错，小球直接画成透明。 -->
+        <Image x:Name="BallArt" Source="/Assets/ball.png" Width="80" Height="80" Stretch="Fill"
+               RenderOptions.BitmapScalingMode="HighQuality"/>
+        <!-- 表情交叉淡化层：换表情时先把新图淡入到这一层，淡完再落到 BallArt 上。
+             直接换 BallArt.Source 会闪一帧空白，双图层交叉才平滑。平时完全透明。 -->
+        <Image x:Name="BallArtNext" Width="80" Height="80" Stretch="Fill" Opacity="0"
+               IsHitTestVisible="False" RenderOptions.BitmapScalingMode="HighQuality"/>
+        <!-- 思考中跑的光带。Clip 把「果圆内、中线以上」挖掉，光带绕到果子背后时消失、
+             从两侧探出来，才和美术图里那条被小秘挡住一半的轨道对得上 -->
+        <Canvas x:Name="OrbitLayer" Width="80" Height="80" Opacity="0" IsHitTestVisible="False">
+            <Canvas.Clip>
+                <GeometryGroup>
+                    <GeometryGroup FillRule="EvenOdd">
+                        <RectangleGeometry Rect="-20,-20,120,120"/>
+                        <EllipseGeometry Center="38,48" RadiusX="29.6" RadiusY="29.6"/>
+                    </GeometryGroup>
+                    <RectangleGeometry Rect="-20,48,120,60"/>
+                </GeometryGroup>
+            </Canvas.Clip>
+            <!-- 路径动画给的是轨道上的绝对坐标，直接写进 TranslateTransform，所以 Canvas 位置只用来
+                 把珠子自身中心挪到原点：Left/Top = 半个自身尺寸（取负）。再叠一遍起点坐标就等于把珠子
+                 整体往下平移了 46 DIP，画到窗口外面去，屏幕上什么都看不见。
+                 里面再套一层 OrbitBeads：美术图那条环的左右两个尖本来就贴着 80 的窗边（实测图内容
+                 一直画到 x≈79.5），珠子带着 10 DIP 的辉光跑到尖上必然被窗边切掉，屏幕上就是用户报的
+                 "右边有个小缺角"。轨道不能缩（缩了珠子就不在那条画好的环上），只能让珠子在两个尖附近
+                 自己暗下去——顺带读起来像"绕到果子后面去了"，和上面 Clip 挖掉上半圈是同一套语言。
+                 这一层单独拿 Opacity 是因为 OrbitLayer 的 Opacity 已经被显示/隐藏占用、
+                 OrbitHead2 的 Opacity 已经被"执行时才亮第二颗"占用，再叠会互相顶掉。 -->
+            <Canvas x:Name="OrbitBeads" Width="80" Height="80">
+                <Ellipse x:Name="OrbitFar" Canvas.Left="-1.7" Canvas.Top="-1.7" Width="3.4" Height="3.4"
+                         Fill="#73C8A45D">
+                    <Ellipse.RenderTransform><TranslateTransform/></Ellipse.RenderTransform>
+                </Ellipse>
+                <Ellipse x:Name="OrbitMid" Canvas.Left="-2.5" Canvas.Top="-2.5" Width="5" Height="5"
+                         Fill="#CCD9BE85">
+                    <Ellipse.RenderTransform><TranslateTransform/></Ellipse.RenderTransform>
+                </Ellipse>
+                <Ellipse x:Name="OrbitHead" Canvas.Left="-3.4" Canvas.Top="-3.4" Width="6.8" Height="6.8"
+                         Fill="#FFFFFFFF">
+                    <Ellipse.RenderTransform><TranslateTransform/></Ellipse.RenderTransform>
+                    <Ellipse.Effect>
+                        <DropShadowEffect BlurRadius="10" ShadowDepth="0" Color="#FFC8A45D" Opacity="0.9"/>
+                    </Ellipse.Effect>
+                </Ellipse>
+                <!-- 执行中才亮，位置和 OrbitHead 完全对称（动画自己给坐标，这里同样只放半个自身尺寸） -->
+                <Ellipse x:Name="OrbitHead2" Canvas.Left="-3.4" Canvas.Top="-3.4" Width="6.8" Height="6.8"
+                         Fill="#FFFFFFFF" Opacity="0">
+                    <Ellipse.RenderTransform><TranslateTransform/></Ellipse.RenderTransform>
+                    <Ellipse.Effect>
+                        <DropShadowEffect BlurRadius="10" ShadowDepth="0" Color="#FFC8A45D" Opacity="0.9"/>
+                    </Ellipse.Effect>
+                </Ellipse>
+            </Canvas>
+        </Canvas>
+        <!-- 录屏红点 -->
+        <Ellipse x:Name="RecDot" Width="11" Height="11" Fill="#FF1744" Stroke="White" StrokeThickness="1.5"
+                 HorizontalAlignment="Left" VerticalAlignment="Top" Margin="14,22,0,0" Visibility="Collapsed"/>
+    </Grid>
+    </Viewbox>
+</Window>

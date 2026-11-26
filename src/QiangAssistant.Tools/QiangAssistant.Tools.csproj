@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\QiangAssistant.Core\QiangAssistant.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="QiangAssistant.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- UseWPF 的 WindowsDesktop SDK 会把 System.IO 从隐式 using 中移除，显式加回 -->
+    <Using Include="System.IO" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="SkiaSharp" Version="3.119.1" />
+    <PackageReference Include="PDFtoImage" Version="5.2.0" />
+    <PackageReference Include="PdfSharp" Version="6.2.0" />
+  </ItemGroup>
+</Project>

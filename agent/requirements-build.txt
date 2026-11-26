@@ -1,0 +1,2 @@
+# 打包时才需要的工具链依赖（运行时依赖见 requirements.txt）
+pyinstaller>=6.10

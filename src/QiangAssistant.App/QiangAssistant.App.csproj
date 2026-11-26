@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\qiang.ico</ApplicationIcon>
+    <AssemblyName>QiangAssistant</AssemblyName>
+    <RootNamespace>QiangAssistant.App</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Assets\ball.png" />
+    <!-- 表情图逐张显式列出：本工程里 Resource 通配符未被求值（实测 Rebuild 后 .g.resources 仍只有 ball.png），别改回通配符 -->
+    <Resource Include="Assets\Expressions\thinking.png" />
+    <Resource Include="Assets\Expressions\executing.png" />
+    <Resource Include="Assets\Expressions\success.png" />
+    <Resource Include="Assets\Expressions\failed.png" />
+    <Resource Include="Assets\Expressions\listening.png" />
+    <Resource Include="Assets\Expressions\waiting.png" />
+    <Resource Include="Assets\Expressions\recording.png" />
+    <PdfToolboxHtml Include="Assets\pdf-toolbox\*.html" />
+  </ItemGroup>
+
+  <!-- PDF 极速工具箱的本地 HTML 引擎：外部文件随包分发，不嵌进 exe（避免主程序膨胀 5MB） -->
+  <Target Name="CopyPdfToolboxToOutput" AfterTargets="Build">
+    <Copy SourceFiles="@(PdfToolboxHtml)" DestinationFolder="$(OutDir)tools\pdf-toolbox\" SkipUnchangedFiles="true" />
+  </Target>
+  <Target Name="CopyPdfToolboxToPublish" AfterTargets="Publish">
+    <Copy SourceFiles="@(PdfToolboxHtml)" DestinationFolder="$(PublishDir)tools\pdf-toolbox\" SkipUnchangedFiles="true" />
+  </Target>
+  <ItemGroup>
+    <ProjectReference Include="..\QiangAssistant.Core\QiangAssistant.Core.csproj" />
+    <ProjectReference Include="..\QiangAssistant.Windows\QiangAssistant.Windows.csproj" />
+    <ProjectReference Include="..\QiangAssistant.Tools\QiangAssistant.Tools.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2365.46" />
+  </ItemGroup>
+</Project>

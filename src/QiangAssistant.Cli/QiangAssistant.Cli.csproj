@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\QiangAssistant.Core\QiangAssistant.Core.csproj" />
+    <ProjectReference Include="..\QiangAssistant.Windows\QiangAssistant.Windows.csproj" />
+    <ProjectReference Include="..\QiangAssistant.Tools\QiangAssistant.Tools.csproj" />
+  </ItemGroup>
+</Project>

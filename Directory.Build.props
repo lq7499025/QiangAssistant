@@ -1,0 +1,11 @@
+<Project>
+  <PropertyGroup>
+    <!-- 打包脚本从这里读版本号：升版本只改这一处 -->
+    <Version>0.12.0</Version>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <SatelliteResourceLanguages>zh-Hans;en</SatelliteResourceLanguages>
+  </PropertyGroup>
+</Project>

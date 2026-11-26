@@ -1,0 +1,57 @@
+﻿小秘助手 —— 第三方组件与许可说明
+================================
+
+本安装包把用到的转换引擎全部放在安装目录的 tools\ 子目录里，随程序一起分发。
+安装后你不需要再安装 FFmpeg、LibreOffice、Python 或 .NET 运行时。
+
+1. .NET 8 桌面运行时（WPF）
+   许可证：MIT。以 self-contained 方式随包携带，只在你自己的机器上运行。
+
+2. FFmpeg
+   许可证：GPL-2.0-or-later（BtbN "win64 GPL shared" 构建）。位置：tools\ffmpeg\
+   完整许可文本：tools\ffmpeg\LICENSE-ffmpeg.txt
+   源码获取：本构建的编译脚本与所引 FFmpeg 源码见 https://github.com/BtbN/FFmpeg-Builds
+   与 https://ffmpeg.org/download.html 。如果你向他人再次分发本安装包，需要同时提供
+   FFmpeg 对应源码或一份有效期三年内的书面源码索取承诺，请联系分发者索取。
+
+3. LibreOffice
+   许可证：MPL-2.0。位置：tools\libreoffice\ ，以独立进程 headless 方式调用，
+   用于 Word / PPT / Excel / 电子书 → PDF。不修改其源码，不与其链接。
+   许可文本见该目录下 LICENSE（LGPL/MPL 双许可模块以各自目录内的说明为准）。
+
+4. 7-Zip
+   许可证：LGPL-2.1（插件部分受 unRAR 限制，仅用于读取 RAR 归档）。
+   位置：tools\7zip\ ，独立进程调用，用于 7z / tar / gz 等归档解压。
+
+5. 内置识别与文档组件（Python 冻结产物）
+   位置：tools\agent\qiang-agent.exe ，只监听 127.0.0.1，截图不离开本机。
+   组件：FastAPI(BSD)、uvicorn(BSD)、httpx(BSD)、python-multipart(Apache-2.0)、
+   RapidOCR(Apache-2.0，含 ONNX 模型)、ONNX Runtime(MIT)、pypdf(BSD)、
+   python-docx(MIT)、pdf2docx(MIT)、pypinyin(MIT)、NumPy(BSD/Simplified)、
+   OpenCV(Apache-2.0)、PyInstaller(Apache-2.0/GPL 例外条款)、Playwright(Apache-2.0，
+   含其 node 驱动，网页自动化用)。
+   Playwright 只带驱动、**不带那份约 150MB 的 Chromium 内核**：启动浏览器时走你机器上现成的
+   Edge/Chrome（channel=msedge）。机器上两个都没有时，只有「AI 浏览器 / 网页自动化」一类功能
+   会明确提示不可用，识别与文档转换不受影响。
+
+   ★ PyMuPDF（AGPL-3.0，Artifex 双许可：AGPL-3.0 或 Artifex 商业授权）
+   「PDF 转 Word」按版面还原文字、表格和图片，靠的是 pdf2docx，而 pdf2docx 在进程内
+   直接调用 PyMuPDF。AGPL-3.0 是传染性条款：由于本程序把 PyMuPDF 编进了同一个可执行体
+   并对外分发，小秘助手整体按 AGPL-3.0 的条件提供 —— 任何拿到本安装包的人，都有权向
+   分发者索取小秘助手的完整对应源码，并有权按同样的许可再分发和修改。
+   完整条款文本见本目录 LICENSE-agpl-3.0.txt。
+   不想承担该义务的唯一办法是向 Artifex 购买 PyMuPDF 商业授权，或改用不依赖 PyMuPDF 的实现。
+
+6. Ghostscript
+   许可证：AGPL-3.0（Artifex 双许可：AGPL-3.0 或商业授权）。位置：tools\gs\ ，
+   以独立进程 gswin64c.exe 调用，只用于「压缩 PDF」，不与其链接、不修改其源码。
+   版本 10.04.0，官方构建见 https://ghostscript.com/releases/gsdnld.html 。
+   因为第 5 条里的 PyMuPDF 已经把小秘助手整体放进 AGPL-3.0 的条件下了，再带一个
+   AGPL 组件不改变任何义务边界：拿到本安装包的人同样可以按 AGPL 索取完整对应源码。
+   如果哪天去掉了 PyMuPDF，这一条要重新评估——那时 Ghostscript 就是唯一触发点。
+
+7. 微软 Office（Word / Excel / PPT）
+   如果本机装有微软 Office，文档转 PDF 会优先走 Office 自身的 COM 导出，
+   那是你机器上的软件，不由本安装包分发；没装则自动用上面第 3 条的 LibreOffice。
+
+安装即表示你已阅读以上说明。各组件的版权归其原作者所有。

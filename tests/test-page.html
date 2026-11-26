@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>强哥小秘 · 浏览器 Target Picker 测试页</title>
+<style>
+  body { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; margin: 0; background: #f6f7f9; color: #333; }
+  header { background: linear-gradient(90deg, #F57C00, #FB8C00); color: #fff; padding: 26px 40px; }
+  main { max-width: 860px; margin: 0 auto; padding: 24px 40px 80px; }
+  section { background: #fff; border: 1px solid #e6e8eb; border-radius: 12px; padding: 20px 24px; margin: 18px 0; }
+  h2 { margin-top: 0; font-size: 17px; color: #e65100; }
+  img.demo { border: 2px solid #eee; border-radius: 8px; margin: 6px; }
+  button { background: #F57C00; color: #fff; border: 0; border-radius: 8px; padding: 9px 18px; margin: 6px 6px 6px 0; cursor: pointer; font-size: 14px; }
+  button.gray { background: #757575; }
+  input[type=text], textarea { border: 1px solid #ccc; border-radius: 8px; padding: 9px 12px; font-size: 14px; width: 320px; }
+  textarea { width: 420px; height: 84px; }
+  a { color: #1976D2; }
+  .spacer { height: 1200px; background: repeating-linear-gradient(180deg, #f0f2f5 0 60px, #fff 60px 62px); border-radius: 8px; }
+  .log { background: #263238; color: #aed581; border-radius: 8px; padding: 12px; min-height: 44px; font-family: Consolas, monospace; font-size: 13px; }
+  video { border-radius: 8px; background: #000; margin: 6px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🍊 强哥小秘 · 浏览器 Target Picker 测试页</h1>
+  <p>用于验证：DOM 识别 / 图片下载 / 按钮 / 输入框 / 长页面 / 下载资源。无需真实网站。</p>
+</header>
+<main>
+  <section>
+    <h2>图片（拖叶片到图片上 → 应识别为「网页图片」，可下载）</h2>
+    <img class="demo" width="220" height="140" alt="橙色圆"
+         src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='140'%3E%3Crect width='220' height='140' fill='%23fff3e0'/%3E%3Ccircle cx='110' cy='70' r='46' fill='%23F57C00'/%3E%3Cellipse cx='132' cy='40' rx='18' ry='9' fill='%237CB342' transform='rotate(-30 132 40)'/%3E%3C/svg%3E">
+    <img class="demo" width="220" height="140" alt="绿色方块"
+         src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='140'%3E%3Crect width='220' height='140' fill='%23e8f5e9'/%3E%3Crect x='55' y='25' width='110' height='90' rx='10' fill='%2333691E'/%3E%3C/svg%3E">
+    <img class="demo" width="220" height="140" alt="蓝色三角"
+         src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='140'%3E%3Crect width='220' height='140' fill='%23e3f2fd'/%3E%3Cpolygon points='110,20 190,120 30,120' fill='%231976D2'/%3E%3C/svg%3E">
+  </section>
+
+  <section>
+    <h2>视频（公开 mp4，来自项目夹具）</h2>
+    <video width="360" height="203" controls preload="metadata" src="fixtures/sample.mp4"></video>
+  </section>
+
+  <section>
+    <h2>按钮 / 输入框 / 链接</h2>
+    <button id="btn-download" onclick="document.getElementById('log').textContent='下载按钮被点击 @ ' + new Date().toLocaleTimeString()">下载按钮</button>
+    <button class="gray" id="btn-submit" onclick="document.getElementById('log').textContent='提交按钮被点击 @ ' + new Date().toLocaleTimeString()">提交表单</button>
+    <p>
+      <input type="text" id="text-input" placeholder="在这里输入文字…">
+      <textarea id="note-area" placeholder="多行输入区…"></textarea>
+    </p>
+    <p>
+      链接：<a href="#top" id="link-top">回到顶部</a> ·
+      <a href="fixtures/说明.txt" download>下载 txt</a> ·
+      <a href="fixtures/sample.zip" download>下载 zip 夹具</a>
+    </p>
+    <div class="log" id="log">事件日志（点击按钮后这里会变化）</div>
+  </section>
+
+  <section>
+    <h2>长页面（验证滚动与 elementFromPoint 的坐标换算）</h2>
+    <div class="spacer"></div>
+    <p style="text-align:center">— 页面底部 —</p>
+  </section>
+</main>
+</body>
+</html>
