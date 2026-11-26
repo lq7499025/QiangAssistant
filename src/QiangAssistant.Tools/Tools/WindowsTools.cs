@@ -286,33 +286,32 @@ public sealed class StopScreenRecordingTool : QiangToolBase
     /// <summary>缩放版是整段重压，长录屏按分钟计，120 秒看门狗会误杀。</summary>
     public override int TimeoutSeconds => 900;
 
-    public override async Task<ToolResult> ExecuteAsync(ToolRequest r, IProgress<ToolProgress>? progress, CancellationToken ct)
+    public override Task<ToolResult> ExecuteAsync(ToolRequest r, IProgress<ToolProgress>? progress, CancellationToken ct)
     {
         var rec = Services.Recorder;
-        if (rec is null) return NeedPlatform("录屏服务");
+        if (rec is null) return Task.FromResult(NeedPlatform("录屏服务"));
         try
         {
+            // 母带在这一步就已经落盘。以前这里还同步 await 缩放版/成片版的整段重压——
+            // 长录屏按分钟计，小球一直转、用户干等不到文件。现在先把母带交出去，
+            // 增强版交给后台任务慢慢跑，出好后再追加一颗气泡提示。
             var file = rec.Stop();
             var outputs = new List<string> { file };
-            string notes;
-            if (rec.ZoomPending)
-                progress?.Report(new ToolProgress { Percent = 3, Message = "正在生成动态缩放版…" });
-            var zoom = rec.ZoomPending ? await rec.BuildZoomAsync(progress, ct) : null;
-            // 窗口取景时边框是缩放那一步顺手贴的（先贴才有镜头余量），这里只会拿到同一个路径；
-            // 没有可放大的动作时它才单独合成一遍。
-            var framed = await rec.BuildFramedAsync(progress, ct);
-            foreach (var f in new[] { zoom, framed })
-                if (f is not null && !outputs.Contains(f)) outputs.Add(f);
-            notes = framed is not null && framed == zoom
-                ? "放大的那一份已经把窗口贴在背景边框里，镜头推到边角时多出来的是背景，不是把内容挤出画面。"
-                : framed is not null
-                    ? "另有一份把窗口贴在背景上、带圆角边框的成片。"
-                    : zoom is not null
-                        ? "缩放版放大了点击、打字和框选的地方，转场带一点动态模糊。"
-                        : "";
-            return ToolResult.Ok("录屏已保存。" + notes, outputs);
+
+            var notify = Services.NotifyBackgroundDone;
+            bool background = rec.BeginBackgroundFinalize((text, files) =>
+            {
+                notify?.Invoke(text, files);
+                // 追加到最近文件，保证「刚才那个缩放版」能被指代认领（气泡本身会消失）
+                RecentContextStore.Instance.Record(Array.Empty<string>(), files);
+            });
+
+            var message = background
+                ? "录屏已保存。动态缩放版/成片正在后台生成，完成后会再提示。"
+                : "录屏已保存。";
+            return Task.FromResult(ToolResult.Ok(message, outputs));
         }
-        catch (InvalidOperationException ex) { return ToolResult.Fail(ex.Message); }
-        catch (Exception ex) { return ToolResult.Fail($"停止录屏失败：{ex.Message}"); }
+        catch (InvalidOperationException ex) { return Task.FromResult(ToolResult.Fail(ex.Message)); }
+        catch (Exception ex) { return Task.FromResult(ToolResult.Fail($"停止录屏失败：{ex.Message}")); }
     }
 }

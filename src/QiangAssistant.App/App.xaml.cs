@@ -145,6 +145,10 @@ public partial class App : Application
             },
             RunPdfFastTool = (feature, files, password, progress, ct) =>
                 Dispatcher.InvokeAsync(() => PdfFastEngine.RunAsync(feature, files, password, progress, ct, _log)).Task.Unwrap(),
+            // 录屏停止后，缩放版/成片在后台生成完成时的追加提示。回调来自工作线程，
+            // ShowSuccess 内部已用 Dispatcher.Invoke 切回 UI 线程，这里只做一步 List 转换。
+            NotifyBackgroundDone = (text, files) =>
+                _controller.ShowSuccess(text, files.ToList()),
         };
 
         _registry = ToolFactory.CreateDefault(_services);

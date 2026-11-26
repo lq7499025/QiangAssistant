@@ -1189,17 +1189,23 @@ public sealed class FFmpegRecorder : IRecorder, IDisposable
     /// 镜头推到边角时那一点余量才落在背景上，而不是把内容挤出画面（见 <see cref="PrepareMatte"/>）。
     /// 返回 null 表示没有可放大的动作或转码失败（失败只记日志，不影响原片交付）。
     /// </summary>
-    public async Task<string?> BuildZoomAsync(IProgress<ToolProgress>? progress, CancellationToken ct)
+    public Task<string?> BuildZoomAsync(IProgress<ToolProgress>? progress, CancellationToken ct) =>
+        BuildZoomAsync(progress, ct, null);
+
+    private async Task<string?> BuildZoomAsync(IProgress<ToolProgress>? progress, CancellationToken ct,
+        FinalizeSnapshot? snap)
     {
-        var pending = _pending;
-        _pending = null;
+        // 后台合成只读快照；前台调用（工具同步路径）维持原样读实例字段。
+        var pending = snap?.Pending ?? _pending;
+        if (snap is null) _pending = null;
         if (pending is null) return null;
         var (input, events, duration, track, drawPointer) = pending.Value;
         if (!File.Exists(input)) return null;
 
-        var matte = PrepareMatte();
-        var opt = ZoomOptions.FromSettings(_settings, _rect.Width, _rect.Height);
-        var plan = PlanToFit(events, duration, opt, matte?.Layout, track, drawPointer);
+        var rect = snap?.Rect ?? _rect;
+        var matte = PrepareMatte(snap);
+        var opt = ZoomOptions.FromSettings(_settings, rect.Width, rect.Height);
+        var plan = PlanToFit(events, duration, opt, matte?.Layout, track, drawPointer, rect);
         var filterLen = plan.Camera.Length + plan.Tilt.Length + plan.Sharpen.Length
                         + (plan.Cursor?.ExprLength ?? 0);
         if (plan.Keys.Count < 2 || filterLen > 24000)
@@ -1244,10 +1250,10 @@ public sealed class FFmpegRecorder : IRecorder, IDisposable
         else LastZoomFile = output;
         // 关键帧数 + 倍率 + 2D/3D + 滤镜长度 + 渲染倍率：出问题时第一条要看的就是这几样（验收也读这行）。
         var room = matte is { } mt
-            ? $"，窗口 {_rect.Width}x{_rect.Height} 放大成 {mt.Layout.ContentW}x{mt.Layout.ContentH}"
+            ? $"，窗口 {rect.Width}x{rect.Height} 放大成 {mt.Layout.ContentW}x{mt.Layout.ContentH}"
               + $"（{mt.Layout.Scale:0.##} 倍）贴在 {mt.Layout.CanvasW}x{mt.Layout.CanvasH} 上，"
               + $"左右各余 {mt.Layout.X}px、上下各余 {mt.Layout.Y}px"
-            : $"，{_rect.Width * RenderScale}x{_rect.Height * RenderScale}";
+            : $"，{rect.Width * RenderScale}x{rect.Height * RenderScale}";
         _log.Info($"动态缩放: {output}（{plan.Keys.Count} 个关键帧，{opt.MaxZoom:0.##} 倍，"
                   + $"{(opt.TiltPx > 0 ? "3D" : "2D")}，提前 {opt.LeadSec:0.##}s，"
                   + $"渲染 {RenderScale}x{RenderScale}，光标 {CursorState(plan.Cursor)}"
@@ -1271,8 +1277,9 @@ public sealed class FFmpegRecorder : IRecorder, IDisposable
 
     /// <summary>按本次录制的坐标系调 <see cref="FFmpegService.PlanFilters"/>（唯一的规划入口，不在这里做第二套换算）。</summary>
     private FFmpegService.FilterPlan PlanToFit(IReadOnlyList<InputEvent> events, double duration, ZoomOptions opt,
-        FFmpegService.FrameLayout? matte, IReadOnlyList<ZoomPathPlanner.PointerPoint>? track, bool drawPointer) =>
-        FFmpegService.PlanFilters(events, duration, _rect.Width, _rect.Height, Fps, opt, matte, _log, RenderScale,
+        FFmpegService.FrameLayout? matte, IReadOnlyList<ZoomPathPlanner.PointerPoint>? track, bool drawPointer,
+        RectI rect) =>
+        FFmpegService.PlanFilters(events, duration, rect.Width, rect.Height, Fps, opt, matte, _log, RenderScale,
             track, drawPointer);
 
     /// <summary>
@@ -1314,14 +1321,18 @@ public sealed class FFmpegRecorder : IRecorder, IDisposable
     /// 生成到临时目录。null = 不贴（全屏/区域取景、设置里选了「不出成片」、素材生成失败）。
     /// 背景模糊一次算完，ffmpeg 那边零成本，所以每次出片现生成也不贵，用完即删。
     /// </summary>
-    private (string Backdrop, string Plate, string Mask, FFmpegService.FrameLayout Layout)? PrepareMatte()
+    private (string Backdrop, string Plate, string Mask, FFmpegService.FrameLayout Layout)? PrepareMatte(
+        FinalizeSnapshot? snap = null)
     {
-        if (!_options.WantsFramedOutput) return null;
+        var options = snap?.Options ?? _options;
+        if (!options.WantsFramedOutput) return null;
         if ((_settings?.RecordingFrameStyle ?? "blur") == "none") return null;
-        var master = _lastFile;
+        var master = snap?.Master ?? _lastFile;
         if (master is null || !File.Exists(master)) return null;
+        var rect = snap?.Rect ?? _rect;
+        var canvas = snap?.Canvas ?? _canvas;
         // 传的是<b>屏幕真实尺寸</b>；4K 导出那一路由 Fit 把画布整幅翻倍，版式比例不变。
-        var layout = FFmpegService.FrameLayout.Fit(_rect.Width, _rect.Height, _canvas.Width, _canvas.Height,
+        var layout = FFmpegService.FrameLayout.Fit(rect.Width, rect.Height, canvas.Width, canvas.Height,
             renderScale: RenderScale);
         if (layout.ContentW <= 0 || layout.ContentH <= 0) return null;
         Directory.CreateDirectory(Paths.TempDir);
@@ -1348,12 +1359,17 @@ public sealed class FFmpegRecorder : IRecorder, IDisposable
     /// 这里直接交出那一份；没有可放大的动作时才在这里单独合成一遍。
     /// 母带保持纯窗口画面，这样换了边框样式还能重出，不必重录。
     /// </summary>
-    public async Task<string?> BuildFramedAsync(IProgress<ToolProgress>? progress, CancellationToken ct)
+    public Task<string?> BuildFramedAsync(IProgress<ToolProgress>? progress, CancellationToken ct) =>
+        BuildFramedAsync(progress, ct, null);
+
+    private async Task<string?> BuildFramedAsync(IProgress<ToolProgress>? progress, CancellationToken ct,
+        FinalizeSnapshot? snap)
     {
-        if (_framedFile is { } done && File.Exists(done)) return done;
-        var master = _lastFile;
+        // 后台路径用快照：不查 _framedFile 缓存（那是上一次的），母带/取景也只读快照。
+        if (snap is null && _framedFile is { } done && File.Exists(done)) return done;
+        var master = snap?.Master ?? _lastFile;
         if (master is null || !File.Exists(master)) return null;
-        var matte = PrepareMatte();
+        var matte = PrepareMatte(snap);
         if (matte is null) return null;
         // 无限流的背景图必须有长度收口；探不到宁可不出成片，也不能让 ffmpeg 一直往磁盘上写。
         var duration = _ffmpeg.GetDuration(master) ?? 0;
@@ -1378,14 +1394,62 @@ public sealed class FFmpegRecorder : IRecorder, IDisposable
             }
             _framedFile = output;
             var l = matte.Value.Layout;
+            var rect = snap?.Rect ?? _rect;
             _log.Info($"背景边框成片: {output}（{_settings?.RecordingFrameStyle ?? "blur"}，"
-                      + $"{_rect.Width}x{_rect.Height} 贴在 {l.CanvasW}x{l.CanvasH}）");
+                      + $"{rect.Width}x{rect.Height} 贴在 {l.CanvasW}x{l.CanvasH}）");
             return output;
         }
         finally
         {
             DeleteMatte(matte);
         }
+    }
+
+    /// <summary>
+    /// 一次后台合成所需的全部状态。Stop() 之后立刻抓快照，整个合成链路只读它，
+    /// 于是用户紧接着再录一段（Start 改实例字段）也不会串进来。
+    /// </summary>
+    private sealed record FinalizeSnapshot(
+        (string Input, IReadOnlyList<InputEvent> Events, double Duration,
+         IReadOnlyList<ZoomPathPlanner.PointerPoint> Track, bool DrawPointer)? Pending,
+        RectI Rect, RectI Canvas, RecordOptions Options, string? Master);
+
+    /// <summary>
+    /// 停止录屏后立即调用：母带已经落盘，缩放版/成片版的整段重压改在后台跑，不再挡着用户拿文件。
+    /// 先抓快照再清空 _pending——否则紧接着的 Start() 会把状态覆盖掉，后台任务就找不到素材。
+    /// 用独立的 CTS（不看工具的看门狗），完成后回调通知 UI 追加一颗「增强版已生成」的气泡。
+    /// </summary>
+    public bool BeginBackgroundFinalize(Action<string, IReadOnlyList<string>>? onDone)
+    {
+        var pending = _pending;
+        _pending = null;
+        var snap = new FinalizeSnapshot(pending, _rect, _canvas, _options, _lastFile);
+        bool wantsZoom = pending is not null;
+        bool wantsFramed = snap.Options.WantsFramedOutput && (_settings?.RecordingFrameStyle ?? "blur") != "none";
+        if (!wantsZoom && !wantsFramed) return false;
+
+        _ = Task.Run(async () =>
+        {
+            var outputs = new List<string>();
+            using var cts = new CancellationTokenSource(TimeSpan.FromMinutes(15));
+            try
+            {
+                string? zoom = null, framed = null;
+                if (wantsZoom) zoom = await BuildZoomAsync(null, cts.Token, snap);
+                if (wantsFramed) framed = await BuildFramedAsync(null, cts.Token, snap);
+                foreach (var f in new[] { zoom, framed })
+                    if (f is not null && !outputs.Contains(f)) outputs.Add(f);
+                var text = framed is not null && framed == zoom
+                    ? "录屏成片（含动态缩放）已生成。"
+                    : outputs.Count > 1
+                        ? "录屏的缩放版与成片已生成。"
+                        : outputs.Count == 1 ? "录屏增强版已生成。" : "";
+                if (text.Length > 0) onDone?.Invoke(text, outputs);
+            }
+            catch (OperationCanceledException) { _log.Warn("后台合成录屏增强版超时，母带不受影响。"); }
+            catch (Exception ex) { _log.Error("后台合成录屏增强版失败", ex); }
+        });
+        return true;
     }
 
     public void Dispose()

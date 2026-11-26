@@ -147,6 +147,11 @@ public interface IRecorder
     Task<string?> BuildZoomAsync(IProgress<ToolProgress>? progress, CancellationToken ct);
     /// <summary>窗口取景时另存一份「贴在背景上、带圆角边框阴影」的成片。其它取景方式直接返回 null。</summary>
     Task<string?> BuildFramedAsync(IProgress<ToolProgress>? progress, CancellationToken ct);
+    /// <summary>
+    /// Stop() 之后调用：把缩放版/成片版的整段重压放到后台，立即返回不阻塞用户拿母带。
+    /// 完成时用 onDone（文本、产物列表）追加提示；没有需要生成的增强版时返回 false。
+    /// </summary>
+    bool BeginBackgroundFinalize(Action<string, IReadOnlyList<string>>? onDone);
 }
 
 /// <summary>通过 Windows 文件资源管理器打开目录或选中文件。</summary>
@@ -212,6 +217,11 @@ public sealed class ToolServices
     /// HTML 引擎在屏幕外的 WebView2 中本地执行，不经 Python agent，也不弹窗。
     /// </summary>
     public Func<string, IReadOnlyList<string>, string?, IProgress<ToolProgress>?, CancellationToken, Task<ToolResult>>? RunPdfFastTool { get; init; }
+    /// <summary>
+    /// 后台任务完成后的追加通知（如录屏停止后异步生成的缩放版/成片）。参数：提示文本、产物文件。
+    /// 由 GUI 注入；CLI 可不注入。实现内部需自行切回 UI 线程。
+    /// </summary>
+    public Action<string, IReadOnlyList<string>>? NotifyBackgroundDone { get; init; }
 }
 
 public static class Json
